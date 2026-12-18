@@ -1,0 +1,71 @@
+{
+  "name": "dsh-100x",
+  "version": "1.0.0",
+  "description": "100x Engineer adapter for DeepSeek Harness: run the upstream build-and-judge skill suite on DSH with live primary and cross-provider backup judge configuration.",
+  "license": "MIT",
+  "author": "RoyTse",
+  "homepage": "https://github.com/RoyTse/dsh-100x#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RoyTse/dsh-100x.git"
+  },
+  "bugs": {
+    "url": "https://github.com/RoyTse/dsh-100x/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "100x",
+    "100x-engineer",
+    "deepseek",
+    "ai-agents"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=22",
+    "dsh": "^0.3.0-rc.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "check": "node --check index.js && node --check client.js",
+    "prepack": "npm run check"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "skills",
+    "locale",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-plugin-manager",
+        "@deepseek-ai/dsh-api-remotes"
+      ]
+    }
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "3.20.0"
+  }
+}

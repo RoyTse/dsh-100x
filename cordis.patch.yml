@@ -1,0 +1,11 @@
+- insert:
+    - id: 100x-config
+      name: 'dsh-100x'
+    - id: skill-filesystem-100x
+      name: '@deepseek-ai/dsh-skill-filesystem'
+      config:
+        providerName: 100x-adapt
+        includeDefaultRoots: false
+        watch: true
+        customSkillDirs:
+          - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-100x/package.json')), 'skills')

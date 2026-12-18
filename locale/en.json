@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "100x Engineer adapter",
+    "description": "Runs the 100x Engineer skill suite on DSH: ships the DSH adapter skill and a form on this plugin page showing the read-only builder plus primary and backup judges. The backup may use another provider; only routes allowed for subagents are offered, and Save mirrors them into the 100x configuration. The suite itself is installed in ~/.agents/skills by the 100x CLI.",
+    "detail": "docs/DETAIL.md"
+  }
+}
