@@ -2,9 +2,12 @@
 
 [![CI](https://github.com/RoyTse/dsh-100x/actions/workflows/ci.yml/badge.svg)](https://github.com/RoyTse/dsh-100x/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/RoyTse/dsh-100x)](https://github.com/RoyTse/dsh-100x/releases)
+[![npm](https://img.shields.io/npm/v/dsh-100x)](https://www.npmjs.com/package/dsh-100x)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Makes the [100x Engineer skill suite](https://github.com/DeadInternetStudios/100x-engineer-skill) work as a first-class DSH plugin, including live builder, primary-judge and backup-judge configuration on the plugin page.
+
+Published on npm as [`dsh-100x@1.0.0`](https://www.npmjs.com/package/dsh-100x/v/1.0.0) and as a [GitHub Release](https://github.com/RoyTse/dsh-100x/releases/tag/v1.0.0).
 
 中文使用教程见 [`docs/USAGE.zh-CN.md`](docs/USAGE.zh-CN.md)。
 
@@ -22,23 +25,23 @@ Makes the [100x Engineer skill suite](https://github.com/DeadInternetStudios/100
 
 The thirteen upstream skills plus `unslop-text` are not copied into this bundle. The `100x` CLI installs them into `~/.agents/skills`, which DSH's own filesystem skill provider already reads, so they stay updatable with `100x install`.
 
-## Install from GitHub
+## Install from npm, GitHub or a release tarball
 
-The repository is directly installable as a DSH bundle; no build step or install script runs. Pick one of the three public forms:
+`dsh-100x@1.0.0` is available from the public npm registry and is directly installable from this repository. No build step or install script runs. Pick one of these public forms:
 
 ```sh
-# A. GitHub shorthand (DSH forwards this to pnpm)
-dsh plugin --profile my-profile add github:RoyTse/dsh-100x
+# A. npm registry (recommended)
+dsh plugin --profile my-profile add dsh-100x@1.0.0
 
-# B. A release tarball, which needs no build permission and works offline
+# B. GitHub shorthand (DSH forwards this to pnpm)
+dsh plugin --profile my-profile add github:RoyTse/dsh-100x#v1.0.0
+
+# C. A release tarball, which needs no registry access or build permission
 gh release download v1.0.0 --repo RoyTse/dsh-100x --pattern 'dsh-100x-1.0.0.tgz'
 dsh plugin --profile my-profile add ./dsh-100x-1.0.0.tgz
-
-# C. npm, once this package is also published to the public npm registry
-dsh plugin --profile my-profile add dsh-100x
 ```
 
-Replace `my-profile` with the profile that should receive the plugin. The source is prebuilt JavaScript, so a Git install does not need `allowBuilds`. For reproducible installations, pin a release tag or commit: `github:RoyTse/dsh-100x#v1.0.0`.
+Replace `my-profile` with the profile that should receive the plugin. Omit `@1.0.0` to follow the `latest` npm tag. The package is prebuilt JavaScript, so neither npm nor Git installation needs `allowBuilds`. For reproducible Git installations, pin a release tag or commit as shown.
 
 Inside an existing DSH session the equivalent tool action is `plugin_manager` `install_bundle` with the same spec; the GUI route is **Plugins** → add plugin. The release tarball is verified against the attached `SHA256SUMS.txt`.
 
@@ -109,12 +112,12 @@ This repository follows DSH's bundle distribution rules: a public npm-shaped pac
 1. Start from a clean `main`. For a new version, update `version` in `package.json` and refresh `package-lock.json` with `npm install --package-lock-only --ignore-scripts`. Update the README usage text when behaviour changes.
 2. Run `npm ci`, `npm run check`, `npm pack --dry-run` and inspect the file list. Before tagging, install the newly packed tarball into a fresh profile: `dsh plugin --profile release-smoke add ./dsh-100x-<version>.tgz`, then check `dsh --profile release-smoke --dump-config`.
 3. Commit the release, create an annotated tag `vX.Y.Z`, and push `main` plus the tag. The `release.yml` workflow on the tag verifies the source, runs `npm pack`, writes `SHA256SUMS.txt`, and publishes both assets to the matching GitHub Release. `ci.yml` checks Node 22 and Node 24 on every push or pull request.
-4. The GitHub Release tarball is an installable DSH package and the canonical offline artifact. Publishing the same tarball to the public npm registry with `npm publish --access public` is an optional additional channel; it requires a maintainer's npm account and provenance/2FA configuration and is intentionally not triggered by an unreviewed repository token.
+4. The GitHub Release tarball is an installable DSH package and the canonical offline artifact. `v1.0.0` is also published to the public npm registry. For a later version, a maintainer publishes the verified tarball after signing in with their npm account and completing two-factor authentication, for example `npm publish .\dsh-100x-<version>.tgz --access public --registry=https://registry.npmjs.org --otp=<authenticator-code>`. Never commit tokens, OTPs or `.npmrc` credentials. npm versions are immutable, so fix a bad release with a new version rather than reusing one. Tag workflows intentionally publish only to GitHub Releases and do not hold npm publishing credentials.
 
 ## Verification performed on the installed instance
 
 - **Online form rendered live** on the real Plugins page through the accessibility tree: heading and description, read-only builder provider `commandcode` / model `deepseek/deepseek-v4.1-flash`, primary provider/model selects, backup provider `跟随主评审（zai-coding-cn）` and backup model `glm-5.3-flash`, status line `当前生效：zai-coding-cn / glm-5.4 · 备用评审：zai-coding-cn / glm-5.3-flash`, and disabled Save until dirty.
-- **Primary and backup save verified end to end:** changed the backup provider to `commandcode` (auto-selected `deepseek/deepseek-v4.1-flash`) and then to `opendesign` (auto-selected `deepseek-v4.1-flash-eco`), leaving the primary at `zai-coding-cn / glm-5.4`. Saving wrote `reviewFallbackProvider: opendesign`, `reviewFallbackModel: deepseek-v4.1-flash-eco` into the profile patch and updated `~/.100x/config.json` to `review.fallbackModel: deepseek-v4.1-flash-eco`, `review.fallbackOptions.dshProvider: opendesign` while `review.provider` stayed `zai-coding-cn`. `review-call --json` returned `fallbackTarget.providerInstanceId=zai-coding-cn`, `fallbackTarget.options.dshProvider=opendesign`, `fallbackTarget.model=deepseek-v4.1-flash-eco`. The test then restored the pre-existing backup by choosing Follow primary / `glm-5.3-flash`; final config has `fallbackModel: glm-5.3-flash`, `fallbackOptions.dshProvider: zai-coding-cn`, and `review-call --json` reports that backup.
+- **Primary and backup save verified end to end:** changed the backup provider to `commandcode` (auto-selected `deepseek/deepseek-v4.1-flash`) and then to `opendesign` (auto-selected `deepseek-v4.1-flash-eco`), leaving the primary at `zai-coding-cn / glm-5.4`. Saving wrote `reviewFallbackProvider: opendesign`, `reviewFallbackModel: deepseek-v4.1-flash-eco` into the profile patch and updated `~/.100x/config.json` to `review.fallbackModel: deepseek-v4.1-flash-eco`, `review.fallbackOptions.dshProvider: opendesign` while `review.provider` stayed `zai-coding-cn`. `review-call --json` returned `fallbackTarget.providerInstanceId=zai-coding-cn`, `fallbackTarget.options.dshProvider=opendesign`, `fallbackTarget.model=deepseek-v4.1-flash-eco`. After that compatibility test, the backup was restored through the same live form; the recorded configuration is primary `zai-coding-cn / glm-5.4` with backup `commandcode / deepseek/deepseek-v4.1-flash` (the backup therefore carries 100x's self-review flag because it matches the builder model).
 - Earlier verification: saving an invalid external route (`zai-coding-cn / glm-5.3` before it was allowed) showed the not-allowed warning with Save disabled; the Host's allowlist check rejects routes outside the Subagent policy and logs instead of writing them.
 - `100x doctor --deep`: 0 fail, 0 warn, 26 ok, including Playwright 1.65.1 via `C:\Users\x\.100x`, Chromium `chromium-1255` / `chromium_headless_shell-1255`, and "browser launch: headless chromium rendered a page".
 - `100x shots` on a throwaway HTML page: 6 viewports, 6 states, 18 elements; 0 broken, 0 weak; generated screenshots including `desktop-1440x900-1x__initial.png` and `contact-sheet.png`.
@@ -123,3 +126,4 @@ This repository follows DSH's bundle distribution rules: a public npm-shaped pac
 - `cordis_inspect` confirmed the `100x-config` entry active with the volatile schema (builder, primary, fallback provider/model) and the `plugins.bundle.config` occupant active for the bundle; `plugin_manager` reports the bundle applied. The original local package was named `@local/dsh-100x`; the public release uses the unscoped name `dsh-100x`.
 - **Public package checks:** `npm pack` produced the 12-file `dsh-100x-1.0.0.tgz`; a fresh `release-smoke` DSH profile installed it with the official `dsh plugin --profile release-smoke add <tarball>` command, recorded `dsh-100x` in `dsh.profile.bundles`, and `dsh --profile release-smoke --dump-config` composed the `100x-config` and `skill-filesystem-100x` rows with the skill path resolved from `dsh-100x/package.json`.
 - **GitHub distribution:** the public `main` CI workflow passed on Node 22 and Node 24 (`actions/runs/50338057794`). The official `dsh plugin --profile release-gh-smoke add github:RoyTse/dsh-100x` shorthand installed `dsh-100x@1.0.0` from the public repository into a second fresh profile, and its `--dump-config` composed both inserted rows. This build machine could not reach Git over HTTPS, so that smoke test used a process-local `url.git@github.com:.insteadOf` rewrite with the existing SSH key; no global Git config was changed and users with ordinary HTTPS access need no override.
+- **npm registry publication:** `npm view dsh-100x@1.0.0` resolves from `https://registry.npmjs.org/` with `latest` pointing at `1.0.0`, MIT license, DSH engines `^0.3.0-rc.2`, 12 packed files, `dist.shasum` `a81b5e059b69ff25b04c53fb2b548ca37cbc2929` and `dist.integrity` `sha512-GrSFwa7TT8QDPA8VsNCYHN+FqUdKdGnh78CB9uMGu4BKPV3kBTX/1GhT6DDD9o+DEVMMaSAlO0JiB6P2M0a+QQ==`. Both match the local tarball and GitHub Release asset. The official `dsh plugin --profile release-npm-smoke add dsh-100x@1.0.0` command installed the package from npm into a third fresh profile.

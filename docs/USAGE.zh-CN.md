@@ -1,6 +1,6 @@
 # dsh-100x 使用教程
 
-适用当前环境：100x CLI `0.1.8`、插件 `dsh-100x`（`1.0.0`）、DSH Web 配置 `web`。依赖、技能和模型路由已经装好，你只需要在 DSH 里发起任务，不用反复安装。开源仓库与下载地址：[RoyTse/dsh-100x](https://github.com/RoyTse/dsh-100x)；其他机器的安装方式见仓库 README 的 **Install from GitHub**。
+适用当前环境：100x CLI `0.1.8`、插件 `dsh-100x`（`1.0.0`）、DSH Web 配置 `web`。依赖、技能和模型路由已经装好，你只需要在 DSH 里发起任务，不用反复安装。开源仓库：[RoyTse/dsh-100x](https://github.com/RoyTse/dsh-100x)，npm 包：[dsh-100x](https://www.npmjs.com/package/dsh-100x)，下载页：[GitHub Releases](https://github.com/RoyTse/dsh-100x/releases)。其他机器的安装方式见仓库 README 的 **Install from npm, GitHub or a release tarball**。
 
 ## 1. 先分清三件事
 
